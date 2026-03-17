@@ -1,4 +1,4 @@
-﻿namespace BlazorAppLibreria.Models
+﻿namespace BlazorAppBooks.Models
 {
     public class Utente
     {

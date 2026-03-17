@@ -1,7 +1,7 @@
-﻿using BlazorAppLibreria.Models;
+﻿using BlazorAppBooks.Models;
 using Microsoft.AspNetCore.Identity.Data;
 using MySql.Data.MySqlClient;
-namespace BlazorAppLibreria.Services
+namespace BlazorAppBooks.Services
 {
     public class AuthService
     {

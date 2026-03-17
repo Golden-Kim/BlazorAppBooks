@@ -1,6 +1,6 @@
-﻿using BlazorAppLibreria.Models;
+﻿using BlazorAppBooks.Models;
 using MySql.Data.MySqlClient;
-namespace BlazorAppLibreria.Services
+namespace BlazorAppBooks.Services
 {
     public class BookService
     {
@@ -59,6 +59,21 @@ namespace BlazorAppLibreria.Services
         }
         public void UpdateBook(Libro libro) 
         {
+
+            using(var conn = new MySqlConnection(connectionString)) 
+            {
+                conn.Open();
+                var query = "UPDATE tbllibri SET titolo = @titolo, autore = @autore, categorie = @categorie, anno = @anno WHERE idLibro = @idLibro";
+                using (var cmd = new MySqlCommand(query, conn)) 
+                {
+                    cmd.Parameters.AddWithValue("@idLibro", libro.id);
+                    cmd.Parameters.AddWithValue("@titolo", libro.titolo);
+                    cmd.Parameters.AddWithValue("@autore", libro.autore);
+                    cmd.Parameters.AddWithValue("@categorie", libro.categoria);
+                    cmd.Parameters.AddWithValue("@anno", libro.anno);
+                    cmd.ExecuteNonQuery();
+                }
+            }
 
         
         }

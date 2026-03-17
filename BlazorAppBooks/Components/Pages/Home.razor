@@ -1,7 +1,159 @@
 ﻿@page "/"
+@using Org.BouncyCastle.Cms
+@inject BookService BookService
+@rendermode InteractiveServer
 
-<PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="card p-3 mb-4">
+    <h4>Inserisci Nuovo Libro</h4>
+    <div class="row">
+        <div class="col">
+            <!-- Campo di input per il nome: bind alla proprietà 'nuovoNome' -->
+            <input @bind="nuovoTitolo" placeholder="Titolo" class="form-control" />
+        </div>
+        <div class="col">
+            <!-- Campo di input per il nome: bind alla proprietà 'nuovoNome' -->
+            <input @bind="nuovoAutore" placeholder="Autore" class="form-control" />
+        </div>
+        <div class = "col">
+            <form class="col">
+                <select class="form-select" @bind="nuovaCategoria">
+                    <option value="">Seleziona Categoria</option>
+                    <option value="Fantascienza">Fantascienza</option>
+                    <option value="Giallo">Giallo</option>
+                    <option value="Romanzo">Romanzo</option>
+                </select>
+            </form>
+        </div>
+        
+        <div class="col">
+            <!-- Campo di input per il nome: bind alla proprietà 'nuovoNome' -->
+            <input @bind="nuovoAnno" placeholder="Anno" class="form-control" />
+        </div>
+        <div class="col">
+            <!-- Pulsante che chiama il metodo SalvaDati per inserire il nuovo utente -->
+            <button class="btn btn-primary" @onclick="SalvaDati">Aggiungi</button>
+        </div>
+    </div>
+</div>
 
-Welcome to your new app.
+
+@if (tuttiLibri == null || tuttiLibri.Count == 0)
+{
+    <p>Nessun libro presente.</p>
+}
+else
+{
+<table class = "table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Titolo</th>
+            <th>Autore</th>
+            <th>Categoria</th>
+            <th>Anno</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- foreach per iterare sulla lista degli utenti e generare una riga per ciascuno -->
+        @foreach (var libro in tuttiLibri)
+        {
+            <tr>
+                <!-- if controllo per verificare se la riga corrente è in modalità modifica -->
+                @if (editingId == libro.id)
+                {
+                    <!-- Riga in modalità modifica: campi input e pulsanti Salva/Annulla -->
+                    <td>@libro.id</td>
+                    <td><input @bind="editNome" class="form-control" /></td>
+                    <td><input @bind="editEmail" class="form-control" /></td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-2" @onclick="SalvaModifiche">Salva</button>
+                        <button class="btn btn-secondary btn-sm" @onclick="AnnullaModifiche">Annulla</button>
+                    </td>
+                }
+                else
+                {
+                    <!-- Riga normale: mostra dati e pulsanti Modifica/Elimina -->
+                    <td>@libro.id</td>
+                    <td>@libro.titolo</td>
+                    <td>@libro.autore</td>
+                    <td>
+                        <button class="btn btn-outline-primary btn-sm me-2" @onclick="() => IniziaModifica(libro)">Modifica</button>
+                        <button class="btn btn-outline-danger btn-sm" @onclick="() => EliminaLibro(libro.id)">Elimina</button>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+
+</table>
+}
+
+
+
+
+
+@code
+{
+
+    // Proprietà per memorizzare i dati del nuovo utente
+    private string nuovoTitolo = "";
+    private string nuovoAutore = "";
+    private string nuovaCategoria = "";
+    private string nuovoEmail = "";
+    private int nuovoAnno = 0;
+    private int? editingId = null; 
+     private string editNome = "";
+    private string editAutore = "";
+    private string editCategoria = "";
+    private int editAnno = 0;
+    private List<Libro> tuttiLibri;
+
+    // Metodo per salvare i dati del nuovo utente
+    private void SalvaDati()
+    {
+        Libro nuovoLibro = new Libro
+        {
+            titolo = nuovoTitolo,
+            autore = nuovoAutore,
+            categoria = nuovaCategoria,
+            anno = nuovoAnno
+        }; 
+
+        BookService.AddBook(nuovoLibro);
+    
+
+
+    }
+
+    private void EliminaLibro(int id)
+    {
+        BookService.DeleteBook(id);
+    }
+
+
+    override protected void OnInitialized()
+    {
+
+        tuttiLibri = BookService.GetBooks();
+               
+    }
+
+    void SalvaModifiche()
+    {
+        if (editingId.HasValue && !string.IsNullOrWhiteSpace(editNome))
+        {
+            Libro libroModificato = new Libro
+            {
+                id = editingId.Value,
+                titolo = editNome,
+                autore = editAutore,
+                categoria = editCategoria,
+                anno = editAnno
+            };
+
+            BookService.UpdateBook(libroModificato);
+            editingId = null; // Esci dalla modalità modifica
+        }
+    }
+}
